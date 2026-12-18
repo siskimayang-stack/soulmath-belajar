@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://soulmath-belajar.netlify.app/sitemap.xml
