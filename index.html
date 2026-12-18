@@ -585,6 +585,19 @@
   .btn.periksa{font-size:1.1rem;padding:12px 20px 10px}
   .btn.periksa:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:0 4px 0 var(--green-deep)}
   .pilih-dulu{font-family:var(--script);font-weight:700;font-size:1.18rem;color:var(--muted);line-height:1.1}
+  .soal-bab .umpan-bab:empty{display:none}
+  .soal-bab .bahas{margin-top:16px;border-style:solid;box-shadow:0 4px 0 rgba(62,51,72,.10)}
+  .soal-bab .bahas-benar{background:var(--mint-soft);border-color:var(--mint-deep)}
+  .soal-bab .bahas-salah{background:var(--pink-soft);border-color:var(--pink-deep)}
+  .piko-umpan{flex:0 0 auto;text-align:center}
+  .soal-bab .maskot-kuis{display:block;width:84px}
+  .hias-piko{display:block;margin-top:2px;font-size:1rem;line-height:1;letter-spacing:3px}
+  .bahas-benar .hias-piko{color:var(--butter-deep)}
+  .bahas-salah .hias-piko{color:var(--pink-deep)}
+  .soal-bab .bahas .vonis{font-size:1.45rem;margin-bottom:8px}
+  .bahas .label-penjelasan{font-family:var(--hand);font-weight:700;font-size:1.08rem;line-height:1.1;
+    color:var(--ink);margin:0 0 3px}
+  .bahas .penjelasan-soal{color:#4E415C}
   .latihan-skor{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:18px;
     background:#fff;border:2.5px dashed var(--c);border-radius:17px;padding:14px 18px}
   .skor-teks{margin:0;font-family:var(--hand);font-weight:700;font-size:1.22rem;line-height:1.3;flex:1 1 240px}
@@ -594,8 +607,11 @@
     .maskot-latihan{width:58px}
     .latihan-kepala{gap:10px;align-items:flex-start}
     .soal-bab{padding:16px 12px}
-    .soal-bab .bahas{padding:13px 13px;gap:9px}
-    .soal-bab .maskot-kuis{width:46px}
+    .soal-bab .bahas{padding:14px 13px;gap:7px;flex-direction:column}
+    .soal-bab .piko-umpan{display:flex;align-items:center;gap:10px}
+    .soal-bab .maskot-kuis{width:72px}
+    .soal-bab .hias-piko{margin:0;font-size:1.12rem}
+    .soal-bab .bahas .vonis{font-size:1.28rem}
     .latihan-skor{padding:13px 14px}
     .btn.ulang-bab{width:100%;justify-content:center}
   }
@@ -1952,6 +1968,22 @@
   }
   var PUJIAN = ["Yey! Kerja bagus, kamu hebat! ★","Betul sekali! Piko ikut senang ♡","Nah, gitu dong! Lanjut, ya!","Keren! Langkahmu sudah tepat."];
   var SEMANGAT = ["Semangat ya, kita lihat bareng-bareng caranya ♡","Nyaris! Salah sekali itu bagian dari belajar.","Tidak apa-apa, baca pembahasannya pelan-pelan, ya.","Tetap semangat! Soal berikutnya pasti bisa."];
+  var PUJIAN_BAB = [
+    "Hebat! Jawabanmu benar 🎉",
+    "Yey! Betul sekali, kamu keren! ★",
+    "Kerja bagus! Langkahmu sudah tepat ♡",
+    "Nah, gitu dong! Jawabanmu benar!",
+    "Pintar! Piko ikut bangga sama kamu ★",
+    "Luar biasa! Kamu berhasil memecahkannya 🎉"
+  ];
+  var SEMANGAT_BAB = [
+    "Belum tepat, tapi kamu sudah berani mencoba — semangat!",
+    "Tidak apa-apa, usahamu sudah bagus. Kita lihat caranya bareng-bareng ♡",
+    "Nyaris! Salah sekali itu bagian dari belajar, kamu pasti bisa.",
+    "Berani mencoba itu hebat — baca penjelasannya pelan-pelan, ya.",
+    "Belum pas, tapi jangan menyerah. Piko temani sampai paham ♡",
+    "Usaha yang bagus! Sekarang kita cari langkah yang tepat."
+  ];
 
   /* ---------- latihan di setiap bab: 5 soal per bab, dipasangkan ke kartu lewat data-latihan ---------- */
   /* format tiap soal: [pertanyaan, [4 pilihan], indeks jawaban benar, pembahasan] */
@@ -1991,7 +2023,8 @@
 
   var TINGKAT_SOAL = ["Pemanasan","Dasar","Sedang","Tantangan","HOTS ringan"];
   cards.forEach(function(kartu){
-    var daftar = LATIHAN_BAB[parseInt(kartu.getAttribute("data-latihan"), 10)];
+    var babKe = parseInt(kartu.getAttribute("data-latihan"), 10);
+    var daftar = LATIHAN_BAB[babKe];
     var isi = kartu.querySelector(".bab-isi");
     if(!daftar || !isi) return;
     var judulBab = kartu.querySelector("h3").textContent;
@@ -2075,18 +2108,25 @@
           tombolPeriksa.remove();
           petunjuk.remove();
           var umpan = el.querySelector(".umpan-bab");
+          var apresiasi = tepat
+            ? PUJIAN_BAB[(babKe + i) % PUJIAN_BAB.length]
+            : SEMANGAT_BAB[(babKe + i) % SEMANGAT_BAB.length];
           umpan.innerHTML =
-            '<div class="bahas">' +
-            '<svg class="maskot-kuis ' + (tepat ? "senang" : "semangat") + '" viewBox="0 0 210 198" aria-hidden="true"><use href="#piko"></use></svg>' +
-            '<div class="bahas-isi"><p class="vonis">' + (tepat ? "Betul! ★" : "Belum tepat, tidak apa-apa ♡") + '</p>' +
-            '<p class="kata-piko">' + (tepat ? PUJIAN[(babKe + i) % PUJIAN.length] : SEMANGAT[(babKe + i) % SEMANGAT.length]) + '</p>' +
-            '<p>' + s[3] + '</p></div></div>';
+            '<div class="bahas ' + (tepat ? "bahas-benar" : "bahas-salah") + '">' +
+            '<div class="piko-umpan">' +
+              '<svg class="maskot-kuis ' + (tepat ? "senang" : "semangat") + '" viewBox="0 0 210 198" role="img" aria-label="' + (tepat ? "Piko merayakan jawaban yang benar" : "Piko menyemangatimu") + '"><use href="#piko"></use></svg>' +
+              '<span class="hias-piko" aria-hidden="true">' + (tepat ? "★ ✦ ★" : "♡ ♡ ♡") + '</span>' +
+            '</div>' +
+            '<div class="bahas-isi"><p class="vonis">' + apresiasi + '</p>' +
+            '<p class="label-penjelasan">Penjelasan Piko</p>' +
+            '<p class="penjelasan-soal">' + s[3] + '</p></div></div>';
           typeset(umpan); fitMath();
           var keadaan = perbaruiSkor();
           if(tepat){
             rayakan(umpan.querySelector(".bahas"), el);
             if(!pendampingDitutup) lompatkan(document.getElementById("pikoKecil"));
           }
+          umpan.scrollIntoView({block:"nearest", behavior:gerakTenang.matches ? "auto" : "smooth"});
           if(keadaan.terjawab === daftar.length && keadaan.benar >= 4) rayakan(barisSkor, kotak);
         });
       });
